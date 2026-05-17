@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mark Attendance</title>
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #0f172a;
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.card {
+  width: 100%;
+  max-width: 520px;
+  background: #1e293b;
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  text-align: center;
+}
+
+h2 {
+  font-size: 22px;
+  margin-bottom: 6px;
+  color: #38bdf8;
+}
+
+.subtitle {
+  color: #64748b;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+/* ---- VIDEO ---- */
+.video-wrapper {
+  position: relative;
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+video {
+  width: 100%;
+  border-radius: 12px;
+  display: block;
+  max-height: 300px;
+  object-fit: cover;
+}
+
+/* Scanning animation overlay */
+.scan-line {
+  display: none;
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #22c55e, transparent);
+  animation: scanMove 1.5s linear infinite;
+}
+.scan-line.active { display: block; }
+@keyframes scanMove {
+  0%   { top: 0; }
+  100% { top: 100%; }
+}
+
+/* Corner brackets for camera frame effect */
+.corner { position: absolute; width: 20px; height: 20px; border-color: #38bdf8; border-style: solid; }
+.tl { top: 10px; left: 10px;  border-width: 3px 0 0 3px; }
+.tr { top: 10px; right: 10px; border-width: 3px 3px 0 0; }
+.bl { bottom: 10px; left: 10px;  border-width: 0 0 3px 3px; }
+.br { bottom: 10px; right: 10px; border-width: 0 3px 3px 0; }
+
+/* ---- CAMERA STATUS ---- */
+#cameraStatus {
+  font-size: 13px;
+  color: #64748b;
+  margin-bottom: 16px;
+  min-height: 18px;
+}
+#cameraStatus.ok    { color: #22c55e; }
+#cameraStatus.error { color: #ef4444; }
+
+/* ---- SCAN BUTTON ---- */
+.btn-scan {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+}
+.btn-scan:hover    { transform: scale(1.02); box-shadow: 0 4px 20px rgba(34,197,94,0.3); }
+.btn-scan:disabled { background: #374151; cursor: not-allowed; transform: none; }
+
+/* ---- RESULT BOX ---- */
+#resultBox {
+  margin-top: 20px;
+  border-radius: 10px;
+  padding: 16px;
+  font-size: 15px;
+  display: none;
+  animation: fadeIn 0.4s ease;
+}
+#resultBox.success {
+  background: rgba(34,197,94,0.12);
+  border: 1px solid rgba(34,197,94,0.4);
+  color: #86efac;
+  display: block;
+}
+#resultBox.failure {
+  background: rgba(239,68,68,0.12);
+  border: 1px solid rgba(239,68,68,0.4);
+  color: #fca5a5;
+  display: block;
+}
+#resultBox.warning {
+  background: rgba(245,158,11,0.12);
+  border: 1px solid rgba(245,158,11,0.4);
+  color: #fcd34d;
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.result-name {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.result-detail {
+  font-size: 13px;
+  opacity: 0.8;
+  line-height: 1.8;
+}
+
+/* ---- BACK LINK ---- */
+.back-link {
+  display: block;
+  margin-top: 20px;
+  color: #64748b;
+  text-decoration: none;
+  font-size: 13px;
+}
+.back-link:hover { color: #94a3b8; }
+
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <h2>📷 Mark Your Attendance</h2>
+  <p class="subtitle">Look at the camera and click Scan Face</p>
+
+  <div class="video-wrapper">
+    <video id="video" autoplay playsinline muted></video>
+    <div class="scan-line" id="scanLine"></div>
+    <div class="corner tl"></div>
+    <div class="corner tr"></div>
+    <div class="corner bl"></div>
+    <div class="corner br"></div>
+  </div>
+
+  <div id="cameraStatus">⏳ Starting camera...</div>
+
+  <button class="btn-scan" id="scanBtn" onclick="capture()" disabled>
+    🔍 Scan Face
+  </button>
+
+  <div id="resultBox"></div>
+
+  <a href="{% url 'dashboard' %}" class="back-link">← Back to Dashboard</a>
+
+</div>
+
+<script>
+
+let video     = document.getElementById('video');
+let scanBtn   = document.getElementById('scanBtn');
+let scanLine  = document.getElementById('scanLine');
+let status    = document.getElementById('cameraStatus');
+let resultBox = document.getElementById('resultBox');
+let scanning  = false;
+
+// ✅ FIX: Start camera with proper error handling
+navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+  .then(stream => {
+    video.srcObject = stream;
+    status.textContent  = '✅ Camera ready — look directly at the camera';
+    status.className    = 'ok';
+    scanBtn.disabled    = false;
+  })
+  .catch(err => {
+    status.textContent  = '❌ Camera blocked: ' + err.message;
+    status.className    = 'error';
+    resultBox.className = 'failure';
+    resultBox.innerHTML = `
+      <div class="result-name">❌ Camera Access Denied</div>
+      <div class="result-detail">
+        Click the 🔒 lock icon in the browser address bar<br>
+        → Set Camera to "Allow"<br>
+        → Refresh this page
+      </div>`;
+  });
+
+
+function capture() {
+
+  if (scanning) return;
+  scanning = true;
+
+  // Show scanning animation
+  scanBtn.disabled     = true;
+  scanBtn.textContent  = '⏳ Scanning...';
+  scanLine.classList.add('active');
+  resultBox.className  = '';
+  resultBox.style.display = 'none';
+
+  // ✅ FIX: Compress image to 320x240 JPEG — much smaller POST body
+  let canvas = document.createElement('canvas');
+  canvas.width  = 320;
+  canvas.height = 240;
+  canvas.getContext('2d').drawImage(video, 0, 0, 320, 240);
+  let imageData = canvas.toDataURL('image/jpeg', 0.85);
+
+  // ✅ FIX: Use encodeURIComponent to safely send base64 image
+  let body = 'image=' + encodeURIComponent(imageData);
+
+  fetch('/recognize/', {
+    method:  'POST',
+    headers: {
+      'X-CSRFToken':  '{{ csrf_token }}',
+      'Content-Type': 'application/x-www-form-urlencoded'
+    },
+    body: body
+  })
+  .then(res => res.json())
+  .then(data => {
+
+    scanLine.classList.remove('active');
+
+    if (data.success) {
+
+      if (data.already_marked) {
+        // Already marked today
+        resultBox.className = 'warning';
+        resultBox.innerHTML = `
+          <div class="result-name">⚠️ Already Marked</div>
+          <div class="result-detail">
+            Hi <strong>${data.name}</strong>!<br>
+            Your attendance for today was already marked.<br>
+            Date: ${data.date} | Class: ${data.class}
+          </div>`;
+      } else {
+        // Successfully marked
+        resultBox.className = 'success';
+        resultBox.innerHTML = `
+          <div class="result-name">✅ Attendance Marked!</div>
+          <div class="result-detail">
+            Welcome, <strong>${data.name}</strong><br>
+            Class: ${data.class} &nbsp;|&nbsp; Roll: ${data.roll}<br>
+            Date: ${data.date} &nbsp;|&nbsp; Time: ${data.time}
+          </div>`;
+
+        // Redirect to dashboard after 2.5 seconds
+        setTimeout(() => { window.location.href = data.redirect; }, 2500);
+      }
+
+    } else {
+      // Face not recognized or error
+      resultBox.className = 'failure';
+      resultBox.innerHTML = `
+        <div class="result-name">❌ Not Recognized</div>
+        <div class="result-detail">
+          ${data.error || 'Face not recognized.'}<br><br>
+          Tips:<br>
+          • Make sure your face is well-lit<br>
+          • Look directly at the camera<br>
+          • Remove glasses if wearing them<br>
+          • Make sure you have registered first
+        </div>`;
+
+      // Re-enable scan button
+      scanBtn.disabled    = false;
+      scanBtn.textContent = '🔍 Try Again';
+    }
+
+    scanning = false;
+  })
+  .catch(err => {
+    scanLine.classList.remove('active');
+    resultBox.className = 'failure';
+    resultBox.innerHTML = `
+      <div class="result-name">❌ Connection Error</div>
+      <div class="result-detail">Could not reach server: ${err.message}</div>`;
+    scanBtn.disabled    = false;
+    scanBtn.textContent = '🔍 Try Again';
+    scanning = false;
+  });
+
+}
+
+</script>
+</body>
+</html>

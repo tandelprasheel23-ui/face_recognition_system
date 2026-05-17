@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Marks</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            padding: 40px;
+            color: white;
+        }
+
+        .container {
+            background: white;
+            color: #333;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 900px;
+            margin: auto;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+        }
+
+        h2 {
+            text-align: center;
+            color: #2a5298;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background: #2a5298;
+            color: white;
+            padding: 12px;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+
+        tr:hover {
+            background: #f1f1f1;
+        }
+
+        .summary {
+            margin-top: 25px;
+            padding: 15px;
+            background: #e8f0ff;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .success-msg {
+            text-align: center;
+            color: green;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="success-msg">
+        ✅ Attendance Marked Successfully
+    </div>
+
+    <h2>My Marks</h2>
+
+    <table>
+        <tr>
+            <th>Subject</th>
+            <th>Marks Obtained</th>
+            <th>Total Marks</th>
+            <th>Percentage</th>
+            <th>Date</th>
+        </tr>
+
+        {% for m in marks %}
+        <tr>
+            <td>{{ m.subject.name }}</td>
+            <td>{{ m.marks_obtained }}</td>
+            <td>{{ m.total_marks }}</td>
+            <td>{{ m.percentage }}%</td>
+            <td>{{ m.exam_date }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <div class="summary">
+        Total: {{ total_obtained }} / {{ total_max }} <br>
+        Overall Percentage: {{ overall_percentage }}%
+    </div>
+
+</div>
+
+</body>
+</html>

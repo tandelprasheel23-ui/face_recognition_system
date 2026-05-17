@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Face Recognition Attendance{% endblock %}</title>
+    <style>
+        /* Your beautiful dark theme CSS from login.html */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        /* Add navbar, sidebar styles here */
+    </style>
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <!-- Navigation for logged-in users -->
+    <nav class="bg-gray-800 text-white p-4">
+        <div class="container flex justify-between items-center">
+            <h2>👤 Face Recognition Attendance</h2>
+            <div>
+                <span>Welcome, {{ user.username }}!</span>
+                {% if user.userprofile.role == 'admin' %}
+                    <a href="{% url 'admin_dashboard' %}" class="ml-4">Admin Panel</a>
+                {% endif %}
+                <a href="{% url 'logout' %}" class="ml-4">Logout</a>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <main class="container py-8">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message-error mb-4 p-4 bg-red-500 text-white rounded">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-gray-900 text-gray-400 text-center py-8 mt-12">
+        <p>© 2026 Face Recognition Attendance System - Secure • Fast • Reliable</p>
+    </footer>
+</body>
+</html>

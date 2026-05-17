@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>All Students</title>
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+header {
+  background: #1e3a5f;
+  color: white;
+  padding: 18px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+header h1 { font-size: 20px; }
+header a {
+  color: white;
+  text-decoration: none;
+  background: rgba(255,255,255,0.15);
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.container {
+  max-width: 900px;
+  margin: 32px auto;
+  padding: 0 20px;
+}
+
+.stats-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: white;
+  border-radius: 10px;
+  padding: 20px 24px;
+  flex: 1;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+  text-align: center;
+}
+.stat-card .num { font-size: 32px; font-weight: 800; color: #1e3a5f; margin-bottom: 4px; }
+.stat-card .lbl { font-size: 13px; color: #64748b; }
+
+.table-card {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+  overflow: hidden;
+}
+.table-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid #f1f5f9;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.table-header h2 { font-size: 16px; font-weight: 700; }
+.legend { font-size: 12px; color: #64748b; }
+
+table { width: 100%; border-collapse: collapse; }
+th {
+  background: #f8fafc;
+  padding: 12px 16px;
+  font-size: 12px;
+  color: #64748b;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid #f1f5f9;
+}
+td {
+  padding: 13px 16px;
+  font-size: 14px;
+  color: #334155;
+  border-bottom: 1px solid #f8fafc;
+  vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #f8fafc; }
+
+.face-yes {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(34,197,94,0.12);
+  color: #16a34a;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.face-no {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(239,68,68,0.12);
+  color: #dc2626;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.att-count {
+  display: inline-block;
+  background: #eff6ff;
+  color: #3b82f6;
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.no-data {
+  text-align: center;
+  padding: 40px;
+  color: #94a3b8;
+}
+
+.tip-box {
+  background: rgba(245,158,11,0.1);
+  border: 1px solid rgba(245,158,11,0.3);
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 13px;
+  color: #92400e;
+  margin-bottom: 20px;
+  line-height: 1.7;
+}
+
+</style>
+</head>
+<body>
+
+<header>
+  <h1>👥 Registered Students</h1>
+  <a href="{% url 'dashboard' %}">← Dashboard</a>
+</header>
+
+<div class="container">
+
+  {% if students %}
+    {% with total=students|length %}
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="num">{{ students|length }}</div>
+        <div class="lbl">Total Students</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" style="color:#16a34a;">
+          {% for s in students %}{% if s.has_face %}{% with count=forloop.counter %}{{ count }}{% endwith %}{% endif %}{% endfor %}
+        </div>
+        <div class="lbl">Face Registered ✅</div>
+      </div>
+    </div>
+    {% endwith %}
+  {% endif %}
+
+  <!-- TIP for faculty demo -->
+  <div class="tip-box">
+    💡 <strong>For Faculty:</strong> The "Face Saved" column confirms that the student's face encoding (128 mathematical numbers) is stored in the database. Students with ✅ can use face recognition attendance. Students with ❌ need to re-register.
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-card">
+    <div class="table-header">
+      <h2>Student Database Records</h2>
+      <span class="legend">✅ = Face encoding saved in DB &nbsp;|&nbsp; ❌ = Not saved</span>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Student Name</th>
+          <th>Roll Number</th>
+          <th>Class</th>
+          <th>Email</th>
+          <th>Face Saved in DB</th>
+          <th>Total Attendance</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td><strong>{{ s.name }}</strong></td>
+          <td>{{ s.roll }}</td>
+          <td>{{ s.class }}</td>
+          <td>{{ s.email }}</td>
+          <td>
+            {% if s.has_face %}
+              <span class="face-yes">✅ Face Saved</span>
+            {% else %}
+              <span class="face-no">❌ Not Saved</span>
+            {% endif %}
+          </td>
+          <td><span class="att-count">{{ s.total_att }} days</span></td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="no-data">
+            No students registered yet. <a href="{% url 'register' %}">Register a student</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Face Recognition Attendance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#1e3c72,#2a5298);
+color:#fff;
+}
+
+header{
+background:rgba(0,0,0,0.2);
+padding:15px 40px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+header h1{
+font-size:22px;
+font-weight:600;
+}
+
+header a{
+color:#fff;
+text-decoration:none;
+background:#ff4b5c;
+padding:8px 15px;
+border-radius:20px;
+}
+
+.container{
+padding:40px;
+}
+
+.cards{
+display:flex;
+gap:20px;
+margin-top:20px;
+}
+
+.card{
+flex:1;
+background:#ffffff;
+color:#333;
+padding:25px;
+border-radius:15px;
+text-align:center;
+box-shadow:0 8px 20px rgba(0,0,0,0.2);
+}
+
+.card h2{
+font-size:28px;
+margin-bottom:10px;
+}
+
+.actions{
+margin-top:40px;
+display:flex;
+gap:20px;
+}
+
+.btn{
+padding:15px 25px;
+border:none;
+border-radius:30px;
+cursor:pointer;
+font-size:15px;
+font-weight:600;
+transition:0.3s;
+}
+
+.btn-primary{
+background:#00c9a7;
+color:white;
+}
+
+.btn-secondary{
+background:#f9a826;
+color:white;
+}
+
+.btn:hover{
+transform:scale(1.05);
+}
+
+footer{
+margin-top:80px;
+text-align:center;
+opacity:0.7;
+padding-bottom:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Face Recognition Attendance</h1>
+
+<div>
+Welcome, {{ request.user.username }}
+<a href="{% url 'logout' %}">Logout</a>
+</div>
+
+</header>
+
+<div class="container">
+
+<h2>Dashboard</h2>
+
+<div class="cards">
+
+<div class="card">
+<h2>{{ total_students }}</h2>
+<p>Total Students</p>
+</div>
+
+<div class="card">
+<h2>{{ today_attendance }}%</h2>
+<p>Today's Attendance</p>
+</div>
+
+<div class="card">
+<h2>{{ total_classes }}</h2>
+<p>Total Classes</p>
+</div>
+
+</div>
+
+<div class="actions">
+
+<button class="btn btn-primary"
+onclick="window.location.href='{% url 'mark_attendance' %}'">
+📷 Mark Attendance
+</button>
+
+<button class="btn btn-secondary"
+onclick="window.location.href='{% url 'reports' %}'">
+📊 View Reports
+</button>
+
+</div>
+
+</div>
+
+<footer>
+© 2026 Face Recognition Attendance System • Secure • Fast • Reliable
+</footer>
+
+</body>
+</html>

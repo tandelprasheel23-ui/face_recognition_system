@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex justify-between items-center">
+        <h1 class="text-3xl font-bold text-white">Admin Dashboard</h1>
+        <a href="/admin" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">Django Admin</a>
+    </div>
+
+    <!-- Management Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <a href="#" class="bg-gray-800 p-6 rounded-xl hover:bg-gray-700 transition-all">
+            <div class="text-3xl mb-2">👥</div>
+            <h3 class="font-bold text-white text-lg mb-1">Manage Students</h3>
+            <p class="text-gray-400">{{ students_count }}</p>
+        </a>
+        <a href="#" class="bg-gray-800 p-6 rounded-xl hover:bg-gray-700 transition-all">
+            <div class="text-3xl mb-2">👨‍🏫</div>
+            <h3 class="font-bold text-white text-lg mb-1">Manage Faculty</h3>
+            <p class="text-gray-400">{{ faculty_count }}</p>
+        </a>
+        <a href="#" class="bg-gray-800 p-6 rounded-xl hover:bg-gray-700 transition-all">
+            <div class="text-3xl mb-2">📚</div>
+            <h3 class="font-bold text-white text-lg mb-1">Manage Classes</h3>
+            <p class="text-gray-400">{{ classes_count }}</p>
+        </a>
+        <a href="#" class="bg-gray-800 p-6 rounded-xl hover:bg-gray-700 transition-all">
+            <div class="text-3xl mb-2">📋</div>
+            <h3 class="font-bold text-white text-lg mb-1">Attendance Reports</h3>
+            <p class="text-gray-400">Generate Reports</p>
+        </a>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="bg-gray-800 rounded-xl p-6">
+        <h3 class="text-xl font-bold text-white mb-6">Recent Attendance</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="border-b border-gray-700">
+                        <th class="py-3 text-gray-300">Student</th>
+                        <th class="py-3 text-gray-300">Class</th>
+                        <th class="py-3 text-gray-300">Date</th>
+                        <th class="py-3 text-gray-300">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for attendance in recent_attendance %}
+                    <tr class="border-b border-gray-700 hover:bg-gray-700">
+                        <td class="py-3">{{ attendance.student.user.username }}</td>
+                        <td class="py-3">{{ attendance.student.cls.name }}</td>
+                        <td class="py-3">{{ attendance.date }}</td>
+                        <td class="py-3">
+                            <span class="px-3 py-1 rounded-full text-xs 
+                                {% if attendance.status %}bg-green-500 text-white{% else %}bg-red-500 text-white{% endif %}">
+                                {{ attendance.status|yesno:"Present,Absent" }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

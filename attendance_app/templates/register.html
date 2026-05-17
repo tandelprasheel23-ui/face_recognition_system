@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Register</title>
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #0f172a;
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 460px;
+  background: #1e293b;
+  padding: 32px;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+
+h2 {
+  text-align: center;
+  font-size: 22px;
+  margin-bottom: 24px;
+  color: #38bdf8;
+}
+
+/* ---- MESSAGES ---- */
+.messages { margin-bottom: 16px; }
+.msg-error {
+  background: rgba(239,68,68,0.15);
+  border: 1px solid rgba(239,68,68,0.4);
+  color: #fca5a5;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.msg-success {
+  background: rgba(34,197,94,0.15);
+  border: 1px solid rgba(34,197,94,0.4);
+  color: #86efac;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+/* ---- INPUTS ---- */
+label {
+  display: block;
+  font-size: 13px;
+  color: #94a3b8;
+  margin-bottom: 4px;
+  margin-top: 12px;
+}
+
+input[type=text],
+input[type=email],
+input[type=password],
+select {
+  width: 100%;
+  padding: 11px 14px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  color: white;
+  font-size: 14px;
+  outline: none;
+  transition: border 0.2s;
+}
+
+input:focus, select:focus { border-color: #38bdf8; }
+
+select option { background: #1e293b; }
+
+/* ---- CAMERA ---- */
+.camera-section {
+  margin-top: 16px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+
+.camera-section label {
+  font-size: 13px;
+  color: #94a3b8;
+  margin: 0 0 10px 0;
+  text-align: left;
+  display: block;
+}
+
+video {
+  width: 100%;
+  border-radius: 8px;
+  background: #000;
+  max-height: 220px;
+}
+
+/* ---- STATUS INDICATOR ---- */
+#cameraStatus {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #64748b;
+  min-height: 20px;
+}
+#cameraStatus.ok    { color: #22c55e; }
+#cameraStatus.error { color: #ef4444; }
+
+/* ---- BUTTON ---- */
+.btn {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  background: #22c55e;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 20px;
+  transition: background 0.2s, transform 0.1s;
+}
+.btn:hover    { background: #16a34a; }
+.btn:active   { transform: scale(0.98); }
+.btn:disabled { background: #374151; cursor: not-allowed; }
+
+.login-link {
+  text-align: center;
+  margin-top: 16px;
+  font-size: 13px;
+  color: #64748b;
+}
+.login-link a { color: #38bdf8; text-decoration: none; }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <h2>📷 Student Registration</h2>
+
+  <!-- Django Messages -->
+  {% if messages %}
+  <div class="messages">
+    {% for message in messages %}
+      <div class="{% if message.tags == 'error' %}msg-error{% else %}msg-success{% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <form method="POST" id="registerForm">
+    {% csrf_token %}
+
+    <label>Full Name</label>
+    <input type="text" name="name" placeholder="Enter your full name" required>
+
+    <label>Email Address</label>
+    <input type="email" name="email" placeholder="Enter your email" required>
+
+    <label>Roll Number</label>
+    <input type="text" name="roll" placeholder="e.g. BCA2401" required>
+
+    <label>Select Class</label>
+    <select name="class" required>
+      <option value="">-- Select Class --</option>
+      {% for c in classes %}
+        <option value="{{ c.id }}">{{ c.name }} - Sem {{ c.number }}</option>
+      {% endfor %}
+    </select>
+
+    {% if not classes %}
+      <p style="color:#f59e0b;font-size:12px;margin-top:6px;">
+        ⚠️ No classes found. Ask admin to add classes at /admin/ first.
+      </p>
+    {% endif %}
+
+    <label>Password</label>
+    <input type="password" name="password" placeholder="Create a password" required>
+
+    <!-- CAMERA SECTION -->
+    <div class="camera-section">
+      <label>📸 Face Photo (Camera will open automatically)</label>
+      <video id="video" autoplay playsinline muted></video>
+      <div id="cameraStatus">⏳ Starting camera...</div>
+    </div>
+
+    <!-- Hidden field that holds the captured image -->
+    <input type="hidden" name="image" id="imageInput">
+
+    <button type="button" class="btn" id="registerBtn" onclick="captureAndSubmit()">
+      Register Student
+    </button>
+
+  </form>
+
+  <div class="login-link">
+    Already registered? <a href="{% url 'login' %}">Login here</a>
+  </div>
+
+</div>
+
+<script>
+
+let video         = document.getElementById('video');
+let cameraStatus  = document.getElementById('cameraStatus');
+let cameraReady   = false;
+let stream        = null;
+
+// ✅ FIX: Start camera with error handling
+navigator.mediaDevices.getUserMedia({ video: true })
+  .then(s => {
+    stream             = s;
+    video.srcObject    = s;
+    cameraStatus.textContent = '✅ Camera ready — your face is visible above';
+    cameraStatus.className   = 'ok';
+    cameraReady        = true;
+  })
+  .catch(err => {
+    cameraStatus.textContent = '❌ Camera blocked: ' + err.message + '. Click the 🔒 lock icon and allow camera.';
+    cameraStatus.className   = 'error';
+  });
+
+
+function captureAndSubmit() {
+
+  let form     = document.getElementById('registerForm');
+  let btn      = document.getElementById('registerBtn');
+
+  // Validate all fields
+  let name     = form.name.value.trim();
+  let email    = form.email.value.trim();
+  let roll     = form.roll.value.trim();
+  let password = form.password.value.trim();
+  let cls      = form.class.value;
+
+  if (!name || !email || !roll || !password) {
+    alert('❌ Please fill all fields before registering.');
+    return;
+  }
+
+  if (!cls) {
+    alert('❌ Please select a class.');
+    return;
+  }
+
+  if (!cameraReady) {
+    alert('❌ Camera is not ready. Please allow camera access and refresh the page.');
+    return;
+  }
+
+  // ✅ FIX: Compress image to 320x240 JPEG (much smaller, still enough for face recognition)
+  let canvas = document.createElement('canvas');
+  canvas.width  = 320;
+  canvas.height = 240;
+  canvas.getContext('2d').drawImage(video, 0, 0, 320, 240);
+  let imageData = canvas.toDataURL('image/jpeg', 0.85);
+
+  // ✅ FIX: Verify the image actually has content
+  if (!imageData || imageData.length < 1000) {
+    alert('❌ Failed to capture image. Make sure your face is visible in the camera.');
+    return;
+  }
+
+  document.getElementById('imageInput').value = imageData;
+
+  // Update button
+  btn.disabled     = true;
+  btn.textContent  = '⏳ Registering... Please wait';
+
+  form.submit();
+}
+
+</script>
+</body>
+</html>
